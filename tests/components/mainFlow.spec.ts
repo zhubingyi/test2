@@ -78,6 +78,7 @@ describe('主流程端到端（页面级编排）', () => {
       (requirement) => requirement.name === '端到端测试采购需求',
     )
     expect(created).toBeTruthy()
+    expect(store.state.data.requirements).toHaveLength(6)
     expect(created!.status).toBe('draft')
     expect(created!.code).toMatch(/^PR-20261214-\d{3}$/)
     expect(router.currentRoute.value.path).toBe(`/requirements/${created!.id}`)
