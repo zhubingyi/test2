@@ -1,0 +1,52 @@
+:root {
+  --c-primary: #123a6b;
+  --c-primary-strong: #0b2a52;
+  --c-primary-soft: #e8f0fa;
+  --c-accent: #0f6b62;
+  --c-accent-strong: #0a524b;
+  --c-accent-soft: #e6f4f2;
+  --c-bg: #f4f6f9;
+  --c-surface: #ffffff;
+  --c-text: #1b2733;
+  --c-muted: #52606d;
+  --c-border: #c9d2dc;
+  --c-border-strong: #96a4b3;
+  --c-danger: #b42318;
+  --c-danger-strong: #8f1c13;
+  --c-danger-soft: #fef3f2;
+  --c-success: #0a6b45;
+  --c-success-soft: #e9f7ef;
+  --c-warning: #8a4307;
+  --c-warning-soft: #fff7e6;
+  --c-info: #1d4ed8;
+  --c-info-soft: #eef3ff;
+  --c-focus: #0b63ce;
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgb(15 35 60 / 8%);
+  --shadow: 0 6px 20px rgb(15 35 60 / 10%);
+  --shadow-lg: 0 18px 48px rgb(15 35 60 / 22%);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC",
+    "Helvetica Neue", Arial, sans-serif;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+
+  --header-height: auto;
+  --content-max: 1440px;
+}
