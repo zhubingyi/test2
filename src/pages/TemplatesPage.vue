@@ -128,6 +128,7 @@ async function remove(row: TemplateRow): Promise<void> {
 
     <section class="panel" aria-labelledby="template-list-heading">
       <h2 id="template-list-heading">模板列表</h2>
+      <p class="table-hint">表格可左右滑动查看完整列。</p>
       <div class="table-scroll" tabindex="0" aria-label="评分模板表格，可横向滚动">
         <table class="data-table">
           <caption class="sr-only">评分模板列表，共 {{ rows.length }} 个</caption>
@@ -218,6 +219,7 @@ async function remove(row: TemplateRow): Promise<void> {
           当前版本 v{{ selected.version }} · 权重合计 {{ selected.weightTotal }}% ·
           被 {{ selected.referenceCount }} 个需求引用
         </p>
+        <p class="table-hint">表格可左右滑动查看完整维度。</p>
         <div class="table-scroll" tabindex="0" aria-label="模板维度详情，可横向滚动">
           <table class="data-table">
             <caption class="sr-only">{{ selected.name }} 当前版本维度</caption>

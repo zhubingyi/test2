@@ -46,6 +46,8 @@ export interface StoreState {
 
 export interface SaveScoresOutcome {
   savedAt: string
+  /** 实际发生变化的供应商数量；0 表示没有需要保存的修改。 */
+  changedSuppliers: number
 }
 
 export interface TemplateSaveOutcome {
@@ -67,6 +69,18 @@ export function templateDisplayName(template: Template): string {
 
 export function requiredTemplateDimensions(requirement: Requirement): TemplateDimension[] {
   return requirement.templateSnapshot?.dimensions ?? []
+}
+
+function scoresEqual(
+  left: Record<string, number>,
+  right: Record<string, number>,
+): boolean {
+  const leftKeys = Object.keys(left)
+  const rightKeys = Object.keys(right)
+  return (
+    leftKeys.length === rightKeys.length &&
+    leftKeys.every((key) => right[key] === left[key])
+  )
 }
 
 export function createAppStore(
@@ -380,25 +394,45 @@ export function createAppStore(
       }
     }
     const timestamp = nowIso()
+    const normalized = drafts.map((scoreDraft) => {
+      const scores: Record<string, number> = {}
+      for (const dimension of dimensions) {
+        const raw = scoreDraft.scores[dimension.id] ?? ''
+        if (raw.trim() === '') continue
+        scores[dimension.id] = Number(raw.trim())
+      }
+      return {
+        supplierId: scoreDraft.supplierId,
+        scores,
+        comment: scoreDraft.comment,
+      }
+    })
+    const changedSupplierIds = new Set<string>()
+    for (const item of normalized) {
+      const supplier = requirement.suppliers.find((entry) => entry.id === item.supplierId)
+      if (!supplier) continue
+      if (!scoresEqual(supplier.scores, item.scores) || supplier.comment !== item.comment) {
+        changedSupplierIds.add(item.supplierId)
+      }
+    }
+    // 复核人未改动任何分数/评语时不应留下“已调整”的审计痕迹。
+    if (changedSupplierIds.size === 0) {
+      return { ok: true, value: { savedAt: timestamp, changedSuppliers: 0 } }
+    }
     const outcome = mutate((draft) => {
       const target = draft.requirements.find((item) => item.id === id)
       if (!target) throw new Error('需求不存在或已删除')
-      for (const scoreDraft of drafts) {
+      for (const scoreDraft of normalized) {
+        if (!changedSupplierIds.has(scoreDraft.supplierId)) continue
         const supplier = target.suppliers.find((item) => item.id === scoreDraft.supplierId)
         if (!supplier) continue
-        const scores: Record<string, number> = {}
-        for (const dimension of dimensions) {
-          const raw = scoreDraft.scores[dimension.id] ?? ''
-          if (raw.trim() === '') continue
-          scores[dimension.id] = Number(raw.trim())
-        }
-        supplier.scores = scores
+        supplier.scores = scoreDraft.scores
         supplier.comment = scoreDraft.comment
         supplier.scoreUpdatedBy = state.role
         supplier.scoreUpdatedAt = timestamp
       }
       target.updatedAt = timestamp
-      return { savedAt: timestamp }
+      return { savedAt: timestamp, changedSuppliers: changedSupplierIds.size }
     }, timestamp)
     return outcome
   }

@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import { nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import BaseDialog from './BaseDialog.vue'
 import { useAppStore } from '../stores/app'
 import { confirmAction } from '../composables/useConfirm'
 import { pushToast } from '../composables/useToast'
+import {
+  hasUnsavedChanges,
+  signalDiscardUnsaved,
+} from '../composables/useUnsavedChanges'
 
 const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
@@ -12,15 +17,23 @@ const router = useRouter()
 
 async function requestReset(): Promise<void> {
   emit('close')
+  const dirty = hasUnsavedChanges()
   const confirmed = await confirmAction({
-    title: '重置演示数据？',
+    title: dirty ? '重置演示数据并放弃未保存修改？' : '重置演示数据？',
     message:
       '将清除本机所有采购需求、评分、模板修改，并恢复初始演示数据；当前角色会保留。',
-    detail: '该操作不可撤销。若需要保留当前数据，请先导出已完成的评分表或自行记录。',
+    detail: dirty
+      ? '当前页面还有未保存的修改。重置会先丢弃这些修改，再恢复初始演示数据；该操作不可撤销。'
+      : '该操作不可撤销。若需要保留当前数据，请先导出已完成的评分表或自行记录。',
     confirmText: '重置演示数据',
     danger: true,
   })
   if (!confirmed) return
+  // 先让当前页面丢弃草稿并同步 dirty 状态，避免重置后再弹出离开确认。
+  if (dirty) {
+    signalDiscardUnsaved()
+    await nextTick()
+  }
   const result = store.resetDemoData()
   if (result.persisted === false) {
     pushToast('演示数据已恢复到内存，但未能写入本地存储，刷新后会再次恢复。', 'error')

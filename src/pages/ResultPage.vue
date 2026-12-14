@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAppStore } from '../stores/app'
 import type { Requirement } from '../types/models'
@@ -52,6 +52,7 @@ watch(requirement, (value) => {
 
 const exporting = ref(false)
 const returnOpen = ref(false)
+const returnCommentInput = ref<HTMLTextAreaElement | null>(null)
 const returnComment = ref('')
 const returnError = ref('')
 const returnBusy = ref(false)
@@ -101,6 +102,8 @@ async function submitReturn(): Promise<void> {
   const error = validateReviewComment(returnComment.value)
   if (error) {
     returnError.value = error
+    await nextTick()
+    returnCommentInput.value?.focus()
     return
   }
   returnBusy.value = true
@@ -326,6 +329,7 @@ const completionCommentLength = computed(() => charLength(completionComment.valu
         <summary>
           第 {{ entry.rank }} 名 · {{ entry.supplier.name }} · 加权总分 {{ entry.totalText }}
         </summary>
+        <p class="table-hint">表格可左右滑动查看完整维度明细。</p>
         <div class="table-scroll" tabindex="0" aria-label="维度得分明细，可横向滚动">
           <table class="data-table">
             <caption class="sr-only">{{ entry.supplier.name }} 的维度得分明细</caption>
@@ -381,6 +385,7 @@ const completionCommentLength = computed(() => charLength(completionComment.valu
         <label for="return-comment">复核意见 <span class="required">（必填）</span></label>
         <textarea
           id="return-comment"
+          ref="returnCommentInput"
           v-model="returnComment"
           rows="4"
           maxlength="500"
@@ -389,7 +394,9 @@ const completionCommentLength = computed(() => charLength(completionComment.valu
           :aria-describedby="returnError ? 'return-error' : undefined"
         ></textarea>
         <p class="field-hint">{{ returnComment.length }}/500 字。</p>
-        <p v-if="returnError" id="return-error" class="field-error">{{ returnError }}</p>
+        <p v-if="returnError" id="return-error" class="field-error" role="alert">
+          {{ returnError }}
+        </p>
       </div>
       <template #footer>
         <button type="button" class="btn btn--ghost" @click="returnOpen = false">取消</button>

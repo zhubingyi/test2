@@ -1669,14 +1669,15 @@ textarea[aria-invalid="true"] {
 }
 
 .table-hint {
-  display: none;
+  display: block;
   color: var(--c-muted);
   font-size: var(--text-xs);
   margin-bottom: var(--space-1);
 }
 
-@media (max-width: 767px) {
+/* 宽屏空间充足时提示没有必要；列表在 <768px 改用卡片，不会渲染该提示。 */
+@media (min-width: 1200px) {
   .table-hint {
-    display: block;
+    display: none;
   }
 }

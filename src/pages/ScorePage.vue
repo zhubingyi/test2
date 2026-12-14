@@ -332,6 +332,10 @@ async function save(): Promise<void> {
       return
     }
     loadDrafts()
+    if (result.value.changedSuppliers === 0) {
+      pushToast('没有需要保存的修改', 'info')
+      return
+    }
     notifyStored(
       reviewMode.value
         ? `复核评分已保存 ${formatClock(new Date())}`

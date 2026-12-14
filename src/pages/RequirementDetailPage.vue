@@ -331,6 +331,7 @@ async function exportExcel(): Promise<void> {
             <strong>{{ requirement.templateSnapshot.name }}</strong>
             　版本 v{{ requirement.templateSnapshot.version }}（已固化快照）
           </p>
+          <p class="table-hint">表格可左右滑动查看完整维度。</p>
           <div class="table-scroll" tabindex="0" aria-label="模板维度表，可横向滚动">
             <table class="data-table">
               <caption class="sr-only">当前评分模板维度与权重</caption>
@@ -386,7 +387,9 @@ async function exportExcel(): Promise<void> {
       <div v-if="requirement.suppliers.length === 0" class="inline-empty">
         尚未添加供应商/投标方案。
       </div>
-      <div v-else class="table-scroll" tabindex="0" aria-label="供应商评分进度表，可横向滚动">
+      <template v-else>
+        <p class="table-hint">表格可左右滑动查看完整供应商信息。</p>
+        <div class="table-scroll" tabindex="0" aria-label="供应商评分进度表，可横向滚动">
         <table class="data-table">
           <caption class="sr-only">供应商评分进度</caption>
           <thead>
@@ -410,7 +413,8 @@ async function exportExcel(): Promise<void> {
             </tr>
           </tbody>
         </table>
-      </div>
+        </div>
+      </template>
     </section>
 
     <section

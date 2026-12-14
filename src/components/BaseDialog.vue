@@ -54,7 +54,7 @@ async function close(): Promise<void> {
         :aria-labelledby="titleId"
         :aria-describedby="description ? descriptionId : undefined"
       >
-        <header class="dialog__header">
+        <div class="dialog__header">
           <h2 :id="titleId" class="dialog__title">{{ title }}</h2>
           <button
             type="button"
@@ -64,16 +64,16 @@ async function close(): Promise<void> {
           >
             <span aria-hidden="true">×</span>
           </button>
-        </header>
+        </div>
         <p v-if="description" :id="descriptionId" class="dialog__description">
           {{ description }}
         </p>
         <div class="dialog__body">
           <slot />
         </div>
-        <footer v-if="$slots.footer" class="dialog__footer">
+        <div v-if="$slots.footer" class="dialog__footer">
           <slot name="footer" />
-        </footer>
+        </div>
       </div>
     </div>
   </Teleport>
